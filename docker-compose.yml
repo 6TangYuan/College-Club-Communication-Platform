@@ -1,0 +1,83 @@
+﻿# ========================================================
+#  修仙社团 · 万象乾坤阵（Docker Compose 一键部署）
+# ========================================================
+#  启动: docker compose up -d
+#  查看: docker compose logs -f app
+#  停止: docker compose down
+#  清理: docker compose down -v（⚠️ 会删除数据库数据）
+
+version: "3.9"
+
+services:
+
+  # ==================== MySQL 8.0 · 乾坤基座 ====================
+  mysql:
+    image: mysql:8.0
+    container_name: cultivation-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-cultivation2024}
+    ports:
+      - "3306:3306"                          # 方便本机 Navicat 直连调试
+    volumes:
+      - mysql_data:/var/lib/mysql            # 数据持久化
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d  # 首次启动自动建库建表
+    healthcheck:                             # 健康检查 → app 等 MySQL 就绪后才启动
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-cultivation2024}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cultivation-net
+
+  # ==================== Redis 7 · 灵脉阵 ====================
+  redis:
+    image: redis:7-alpine
+    container_name: cultivation-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - cultivation-net
+
+  # ==================== Spring Boot · 修仙社团本体 ====================
+  app:
+    build: .
+    container_name: cultivation-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # ---- 数据库连接（覆盖 application.yml 中的 localhost） ----
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cultivation_club?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-cultivation2024}
+      # ---- Redis 连接 ----
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      # ---- JWT ----
+      JWT_SECRET: ${JWT_SECRET:-cultivation-club-prod-secret-change-me}
+    depends_on:
+      mysql:
+        condition: service_healthy       # 等 MySQL 健康检查通过
+      redis:
+        condition: service_healthy
+    networks:
+      - cultivation-net
+
+# ==================== 持久化卷 ====================
+volumes:
+  mysql_data:
+  redis_data:
+
+# ==================== 内部网络 ====================
+networks:
+  cultivation-net:
+    driver: bridge

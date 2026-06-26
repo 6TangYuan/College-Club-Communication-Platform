@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * 修仙社团 · 道韵基础样式层
+ *
+ * 在 Tailwind 三层之外补充全局微调，保持修仙风格的一致性。
+ */
+
+/* ==================== 全局变量（CSS 自定义属性） ==================== */
+:root {
+  --color-daiqing: #2D4B44;
+  --color-zhusha:  #9B2B2C;
+  --color-yunbai:  #F4F4F2;
+  --color-mohei:   #1A1A1A;
+  --color-liujin:  #C9A96E;
+
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ==================== 基础重置 ==================== */
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: var(--safe-area-inset-bottom);
+}
+
+/* ==================== 修仙风格滚动条（Webkit） ==================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2D4B44;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1B2D29;
+}
+
+/* ==================== 文中行内装饰 ==================== */
+@layer components {
+  /* 灵气分隔线 */
+  .divider-lingqi {
+    @apply h-px w-full my-4;
+    background: linear-gradient(90deg, transparent, var(--color-daiqing), transparent);
+  }
+
+  /* 国风卡片基底 */
+  .card-guoxue {
+    @apply bg-white rounded-guoxue shadow-ink p-4;
+  }
+
+  /* 鎏金徽章 */
+  .badge-liujin {
+    @apply inline-block px-2 py-0.5 text-xs font-title text-white rounded;
+    background: linear-gradient(135deg, var(--color-liujin), #A18758);
+  }
+}

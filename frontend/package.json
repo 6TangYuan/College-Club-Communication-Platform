@@ -1,0 +1,32 @@
+{
+  "name": "cultivation-club-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "修仙社团 · 现代国风大学社团 Web 前端",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "element-plus": "^2.14.2",
+    "pinia": "^2.1.7",
+    "qrcode": "^1.5.4",
+    "vant": "^4.9.4",
+    "vue": "^3.4.30",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@vant/auto-import-resolver": "^1.2.1",
+    "@vitejs/plugin-vue": "^5.0.5",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "typescript": "^5.5.2",
+    "unplugin-vue-components": "^0.27.2",
+    "vite": "^5.3.1",
+    "vue-tsc": "^2.0.22"
+  }
+}
